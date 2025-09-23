@@ -1,0 +1,26 @@
+  int sensor_inductivo = 12; // Pin digital para la entrada del sensor
+  int Rele = 4;              // Pin digital para el Rele
+   
+  void setup() 
+  {
+    pinMode(sensor_inductivo,INPUT);  
+    pinMode(Rele,OUTPUT);   
+    digitalWrite(Rele, HIGH);           
+  }
+  
+  void loop()
+  {
+    // El sensor detecta metal ferroso
+    if(digitalRead(sensor_inductivo) == LOW) 
+      {
+        delay(1000);
+        digitalWrite(Rele, LOW); //Activa el rele tras un segundo de espera
+      }
+      
+    // El sensor no detecta metal ferroso
+    else
+      {      
+      delay(1000);
+      digitalWrite(Rele, HIGH);   //Desactiva el rele tras un segundo de espera
+      }
+  }
