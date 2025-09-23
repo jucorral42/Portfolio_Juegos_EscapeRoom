@@ -25,7 +25,7 @@ Breve descripcion de algunos props realizados realizados para distintas empresas
   unos leds cuando se acierta, al fallar el juego se reinicia. Tras completar la secuencia correcta se abre un electroiman y se enciende una luz.
   Codigo disponible en:
   
-**4_Juego reloj Casa abuelita (El bosque**
+**4_Juego reloj Casa abuelita (El bosque)**
 
   El juego se divide en 2 fases:
   - Fase A
