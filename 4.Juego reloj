@@ -1,0 +1,157 @@
+/*******************************************************
+//****                                               ****
+//****        Juego de la casa de la abuelita        ****
+//****                                               ****
+//****                                               ****
+//****           Escape Room "EL BOSQUE"             ****
+//****                                               ****
+//****        Versión  1 de Junio de 2019            ****
+//****                                               ****
+//*******************************************************
+
+//*******************************************************
+//****                                               ****
+//**** Libreria de manejo de la celula de carga      ****
+//****                                               ****
+//*******************************************************
+#include "HX711.h"
+
+
+//*******************************************************
+//****                                               ****
+//**** Asignacion de pines de la celula de carga     ****
+//****                                               ****
+//*******************************************************
+#define DOUT  A1
+#define CLK  A0
+
+//*******************************************************
+//****                                               ****
+//**** Declaracion de constantes                     ****
+//****                                               ****
+//*******************************************************
+
+const int ReleArmario      = 7;
+const int ReleUltravioleta = 4;
+const int SensorReloj      = 2;
+
+//*******************************************************
+//****                                               ****
+//**** Se crea un objeto celula de carga que se      ****
+//**** llama "balanza" en los pines definidos        ****
+//****                                               ****
+//*******************************************************
+HX711 balanza(DOUT, CLK);
+
+//*******************************************************
+//****             S E T    U P                      ****
+//*******************************************************
+void setup() {
+  Serial.begin(9600);     //ABRE EL PUERTO DE CONSOLA
+
+
+//*******************************************************
+//****  Definición de los Pines de Entrada / Salida  ****
+//*******************************************************
+
+  pinMode (ReleArmario,       OUTPUT);          
+  pinMode (ReleUltravioleta,  OUTPUT);  
+  pinMode (SensorReloj, INPUT_PULLUP);
+
+
+ }
+
+//*******************************************************
+//****  Lee el sensor del reloj, espera dos segundos ****
+//****  y lee de nuevo el sensor. Si el sensor sigue ****
+//****  activado enciende la lampara ultravioleta.   ****
+//*******************************************************
+void Reloj()
+  {
+    do
+      {
+        digitalRead(SensorReloj);
+        delay(2000);
+      }
+    while (digitalRead(SensorReloj) == HIGH) ;
+      
+    digitalWrite (ReleUltravioleta,  LOW);    
+  }
+
+//*******************************************************
+//****  Lee el sensor de la bascula, espera dos      ****
+//****  segundos y lee de nuevo el sensor. Si el     ****
+//****  sensor sigue detectando mas de 01 kilos      ****
+//****  corta la corriente al cierre de la puerta    ****
+//*******************************************************
+
+void Bascula()
+  {
+    //*******************************************************
+    //****  Destarado y arranque de la celula de carga   ****
+    //*******************************************************
+      Serial.println();
+      Serial.print("Lectura del valor del ADC:  ");
+      Serial.println(balanza.read());
+      Serial.println("No ponga ningun  objeto sobre la balanza");
+      Serial.println("Destarando...");
+      Serial.println("...");
+      balanza.set_scale(103577.00); // Establecemos la escala
+      balanza.tare(20);              //El peso actual es considerado Tara.
+      Serial.println("Listo para pesar");  
+
+    do
+      {
+       Serial.print("Peso: ");
+       Serial.print(balanza.get_units(20),3);
+       Serial.println(" kg");
+       delay(1000);
+      }      
+    while ( (balanza.get_units(20) < 2.500) || (balanza.get_units(20) > 4.500)) ;
+    
+    digitalWrite (ReleArmario,  LOW);    
+  }
+
+
+
+
+
+
+void loop() 
+  {
+    //  Inicializa los reles a reposo
+    digitalWrite (ReleArmario,       HIGH);  
+    digitalWrite (ReleUltravioleta,  HIGH);    
+    
+    Serial.println();      
+    Serial.println("Se Inicia el Loop");  
+    Serial.println();       
+
+    //Chequea el reloj hasta que lo activan
+    Reloj();
+   Serial.println();      
+   Serial.println("Se ha activado el ultravioleta ");  
+   Serial.println();            
+
+    //Chequea la bascula hasta que cargan el peso correcto
+    Bascula();
+   Serial.print("Peso: ");
+   Serial.print(balanza.get_units(20),3);
+   Serial.println(" kg");
+   Serial.println();      
+   Serial.println("Se ha abierto el Armario ");  
+   Serial.println();       
+
+
+   //Tiempo de reinicio del programa.
+   //Es necesario vaciar la chimenea y quitar
+   //la hora del reloj. En otro caso se vuelve a activar todo
+   
+   for (int x = 3 ; x > 0; x--)
+       {
+        Serial.print("Tiempo para el reinicio ");  
+        Serial.print(x);         
+        Serial.println(" minutos"); 
+        delay (60000); // 1 Minuto        
+       }   
+ }
