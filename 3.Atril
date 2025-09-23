@@ -1,0 +1,142 @@
+//*********************************************************************************
+//***                                                                           ***
+//***                                         ^                                 ***
+//***                                         |                                 ***
+//***                                         15                                ***
+//***                                <--14        17-->                         ***
+//***                                         16                                ***
+//***                                         |                                 ***
+//***                                         v                                 ***
+//***                                                                           *** 
+//*********************************************************************************
+
+const int Clave = 12;
+
+const int Izquierda = 14; 
+const int Arriba =    15; 
+const int Abajo =     16; 
+const int Derecha =   17; 
+
+const int Zumbador = 19; 
+const int Rele = 18; 
+
+int Solucion[Clave] = {Arriba, Derecha, Abajo, Derecha, Derecha, Arriba, Derecha, Abajo, Izquierda, Izquierda, Arriba, Izquierda};
+int Pulsado = 0;
+int Soltado = 0;
+int Indice = 0;
+int Error = 0;
+
+void setup() {
+
+  Serial.begin(9600);
+  
+  for(int a=2; a<14; a++)
+       pinMode(a, OUTPUT);
+  
+  pinMode (Arriba, INPUT_PULLUP);
+  pinMode (Abajo, INPUT_PULLUP);
+  pinMode (Izquierda, INPUT_PULLUP);
+  pinMode (Derecha, INPUT_PULLUP);
+
+  pinMode (Zumbador, OUTPUT);
+  pinMode (Rele, OUTPUT);
+
+  digitalWrite(Rele, LOW);
+  
+}
+
+void Lectura() {
+
+  Pulsado = 0;
+
+  do
+    {
+       if ( (digitalRead(Arriba) == LOW) && (digitalRead(Abajo) == HIGH) && (digitalRead(Izquierda) == HIGH) && (digitalRead(Derecha) == HIGH) )
+          Pulsado = Arriba;
+       else
+          if ( (digitalRead(Arriba) == HIGH) && (digitalRead(Abajo) == LOW) && (digitalRead(Izquierda) == HIGH) && (digitalRead(Derecha) == HIGH) ) 
+             Pulsado = Abajo;
+          else
+             if ( (digitalRead(Arriba) == HIGH) && (digitalRead(Abajo) == HIGH) && (digitalRead(Izquierda) == LOW) && (digitalRead(Derecha) == HIGH) ) 
+                Pulsado = Izquierda;
+             else
+                if ( (digitalRead(Arriba) == HIGH) && (digitalRead(Abajo) == HIGH) && (digitalRead(Izquierda) == HIGH) && (digitalRead(Derecha) == LOW) ) 
+                   Pulsado = Derecha;
+                else
+                   Pulsado = 0;
+    }
+   while (Pulsado == 0);
+
+   Soltado=1;
+   do
+     {
+      if ( (digitalRead(Arriba) == HIGH) && (digitalRead(Abajo) == HIGH) && (digitalRead(Izquierda) == HIGH) && (digitalRead(Derecha) == HIGH) )
+          Soltado = 0;
+     }
+   while (Soltado == 1);
+
+     
+   Serial.println(" ");      
+   Serial.print("Pulsado     ");   
+   Serial.print(Pulsado);
+   Serial.print("   ");   
+   delay(200);
+}
+
+void Apagar()
+  {
+   for (int a = 2; a < 14; a++)
+        digitalWrite(a,LOW);  
+  }
+
+void Comprobar() {
+
+  Indice = 0;
+  Error=0;
+  do
+    {
+    Lectura();
+
+    if ( Solucion [Indice] == Pulsado )
+       { 
+        Serial.print("INDICE  ");             
+        Serial.print(Indice);
+        Serial.print("       Clave     ");             
+        Serial.println(Solucion [Indice]);
+        
+        tone(Zumbador, 600, 100); 
+        digitalWrite(Indice+2,HIGH);
+        Indice ++;  
+        if (Indice == Clave)
+            {Serial.println("********** C O R R E C T O  ************");   
+             Error=1;
+             delay(3000);
+             Apagar();
+             digitalWrite(Rele, HIGH);
+             delay(1800000);
+             digitalWrite(Rele, LOW);
+             Apagar();
+
+            }
+        delay(100);
+       } 
+  else
+       {
+        Serial.print("       Clave     ");        
+        Serial.println(Solucion [Indice]);        
+        Serial.println("**********  E R R O R  ************");      
+
+        tone(Zumbador, 200, 1000); 
+        Apagar();
+        Error=1;
+       }    
+    }
+    while (Error == 0); 
+   
+}
+
+
+
+void loop() {
+  Comprobar();
+}
