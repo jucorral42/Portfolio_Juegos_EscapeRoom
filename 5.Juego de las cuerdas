@@ -1,0 +1,91 @@
+//*********************************************************************************
+//***                                                                           ***
+//***   Cuerda ===>    1    2    3    4    5    6                               ***
+//***                  |    |    |    |    |    |                               ***
+//***                  |    |    |    |    |    |                               ***
+//***                  |    |    |    |    |    |                               ***
+//***   Pines  ===>    2    3    4    5    6    7                               *** 
+//***                                                                           *** 
+//*********************************************************************************
+
+//*******************************************************
+//**** Declaracion de constantes                     ****
+//*******************************************************
+const int Cuerda1 = 2; //VERDE           VERDE
+const int Cuerda2 = 3; //AZUL            AZUL
+const int Cuerda3 = 4; //MARRON          MARRON
+const int Cuerda4 = 5; //GRIS            BLANCO/AZUL
+const int Cuerda5 = 6; //BLANCO          BLANCO/MARRON
+const int Cuerda6 = 7; //AMARILLO        BLANCO/VERDE  
+//  Conectado a 5 Vcc   CABLE ROJO      NARANJA
+//  Conectado a GND     CABLE NEGRO     BLANCO/NARANJA
+
+
+const int Zumbador = 8; 
+const int Rele     = 9; 
+
+//*******************************************************
+//**** Declaracion de Variables                      ****
+//*******************************************************
+int Encendido = 0;
+
+//*******************************************************
+//****             S E T    U P                      ****
+//*******************************************************
+void setup() 
+  {
+  Serial.begin(9600);
+   
+//*******************************************************
+//**** Declaracion de pines de entrada (cuerdas)     ****
+//*******************************************************  
+    for(int a=2; a <= 7; a++)
+       pinMode(a, INPUT_PULLUP);
+    
+//*******************************************************
+//**** Declara pines de salida (Relé y Zumbador)     ****
+//*******************************************************  
+    pinMode (Zumbador, OUTPUT);
+    pinMode (Rele,     OUTPUT);
+    
+//*******************************************************
+//**** Inicializa el relé a reposo y la Encendido a 0****
+//*******************************************************  
+    digitalWrite(Rele, LOW);
+    Encendido = 0;
+  }
+
+
+//*******************************************************
+//****             L O O P                           ****
+//*******************************************************
+void loop() 
+  {
+   // Si estan todas las cuerdas activadas por los jugadores o la caja
+   // Enciende la luz del laberinto y pita agudo un segundo
+   if ((digitalRead(Cuerda1) == LOW) && 
+       (digitalRead(Cuerda2) == LOW) && 
+       (digitalRead(Cuerda3) == LOW) && 
+       (digitalRead(Cuerda4) == LOW) && 
+       (digitalRead(Cuerda5) == LOW) && 
+       (digitalRead(Cuerda6) == LOW))
+      {
+        digitalWrite(Rele, HIGH);
+        if (Encendido == 0)
+           {
+            tone(Zumbador, 600, 1000); 
+            Encendido = 1;
+           }
+      }   
+   // Si no estan todas las cuerdas activadas por los jugadores o la caja
+   // Apaga la luz del laberinto y pita grave un segundo
+   else     
+      {
+       if (Encendido == 1)
+          {
+          tone(Zumbador, 200, 1000); 
+          Encendido = 0;
+          }
+       digitalWrite(Rele, LOW);
+      }
+  }
